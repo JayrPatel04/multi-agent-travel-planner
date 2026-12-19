@@ -1,0 +1,122 @@
+{
+  "started_utc": "2026-12-16T07:25:16+00:00",
+  "wall_clock_s": 4.5,
+  "mode": "offline",
+  "backends": {
+    "llm": "scripted",
+    "flights": "offline",
+    "places": "offline",
+    "routes": "offline"
+  },
+  "n_queries": 100,
+  "success_rate": 1.0,
+  "latency_s": {
+    "mean": 0.039,
+    "p50": 0.037,
+    "p95": 0.058,
+    "min": 0.03,
+    "max": 0.091
+  },
+  "tool_calls": {
+    "mean": 9.53,
+    "std": 2.17,
+    "min": 7,
+    "max": 20,
+    "total": 953,
+    "by_tool_mean": {
+      "google.places.searchText": 3.12,
+      "google.routes.computeRouteMatrix": 1.04,
+      "google.routes.computeRoutes": 4.33,
+      "kiwi.search-flight": 1.04
+    },
+    "by_agent_mean": {
+      "flights": 1.04,
+      "places": 3.12,
+      "routes": 5.37
+    }
+  },
+  "api_requests_mean": 9.53,
+  "llm_calls_mean": 14.65,
+  "tokens_mean": {
+    "input": 0,
+    "output": 0
+  },
+  "node_latency_ms_mean": {
+    "flights_agent": 17.1,
+    "places_agent": 14.4,
+    "routes_agent": 10.8,
+    "supervisor": 5.4,
+    "synthesizer": 2.0,
+    "review": 0.0
+  },
+  "grounding_rate": 1.0,
+  "constraint_rate": 0.9978,
+  "constraints": {
+    "dates_honoured": 1.0,
+    "days_routed": 1.0,
+    "nights_covered": 1.0,
+    "travellers_honoured": 1.0,
+    "within_budget": 0.9841
+  },
+  "parse_accuracy": {
+    "budget": 1.0,
+    "dates": 1.0,
+    "destination": 1.0,
+    "origin": 1.0,
+    "travellers": 1.0
+  },
+  "revision_rate": 0.04,
+  "tool_error_rate": 0.0,
+  "by_category": {
+    "beach": {
+      "n": 15,
+      "success_rate": 1.0,
+      "latency_mean": 0.04,
+      "tool_calls_mean": 9.2,
+      "constraint_rate": 1.0
+    },
+    "domestic": {
+      "n": 20,
+      "success_rate": 1.0,
+      "latency_mean": 0.035,
+      "tool_calls_mean": 8,
+      "constraint_rate": 1.0
+    },
+    "family": {
+      "n": 10,
+      "success_rate": 1.0,
+      "latency_mean": 0.039,
+      "tool_calls_mean": 9.8,
+      "constraint_rate": 1.0
+    },
+    "international": {
+      "n": 40,
+      "success_rate": 1.0,
+      "latency_mean": 0.038,
+      "tool_calls_mean": 9.62,
+      "constraint_rate": 1.0
+    },
+    "tight_budget": {
+      "n": 10,
+      "success_rate": 1.0,
+      "latency_mean": 0.049,
+      "tool_calls_mean": 12.3,
+      "constraint_rate": 0.98
+    },
+    "walking": {
+      "n": 5,
+      "success_rate": 1.0,
+      "latency_mean": 0.037,
+      "tool_calls_mean": 9.8,
+      "constraint_rate": 1.0
+    }
+  },
+  "figures": [
+    "eval_latency.png",
+    "eval_tool_calls.png",
+    "eval_tool_mix.png",
+    "eval_node_latency.png",
+    "eval_quality.png",
+    "eval_by_category.png"
+  ]
+}

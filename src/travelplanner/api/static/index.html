@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Multi-Agent Travel Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1d4ed8"/><path d="M7 18.5 25 9l-4.5 15-4.2-5.6L11 21l1.3-5z" fill="#fff"/></svg>
+      <div>
+        <div class="brand-title">Multi-Agent Travel Planner</div>
+        <div class="brand-sub">LangGraph · Gemini · Kiwi MCP · Google Places · Google Routes</div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-view="planner">Planner</button>
+      <button class="tab" data-view="evaluation">Evaluation</button>
+      <button class="tab" data-view="architecture">Architecture</button>
+    </nav>
+    <div id="mode" class="mode">connecting…</div>
+  </header>
+
+  <!-- ===================================================================================== planner -->
+  <main id="view-planner" class="view active">
+    <aside class="sidebar">
+      <section class="card ask">
+        <label for="query" class="label">Describe your trip</label>
+        <textarea id="query" rows="5" placeholder="e.g. 5 nights from Mumbai to Paris in March for 2 adults, art and food, budget ₹4.5 lakh"></textarea>
+        <div id="examples" class="examples"></div>
+        <button id="go" class="primary">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h14m-5-6 6 6-6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Plan my trip
+        </button>
+      </section>
+
+      <section class="card activity">
+        <div class="card-head">
+          <h3>Agent activity</h3>
+          <span id="clock" class="muted mono">0.0 s</span>
+        </div>
+        <div class="legend">
+          <span><i class="dot supervisor"></i>Supervisor</span><span><i class="dot flights"></i>Flights</span>
+          <span><i class="dot places"></i>Places &amp; lodging</span><span><i class="dot routes"></i>Routes</span>
+          <span><i class="dot synthesizer"></i>Synthesizer</span>
+        </div>
+        <ol id="trace" class="trace"><li class="trace-empty">Agent steps and tool calls stream here in real time.</li></ol>
+      </section>
+    </aside>
+
+    <section class="results">
+      <div id="empty" class="empty">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#eef2ff"/><path d="M30 70 88 40 74 88 61 70 46 78l5-16z" fill="#1d4ed8" opacity=".9"/><circle cx="88" cy="40" r="5" fill="#f97316"/></svg>
+        <h2>Plan a trip with a team of AI agents</h2>
+        <p>A supervisor splits your request across a <b>flights</b> agent (Kiwi.com via MCP), a <b>places &amp; lodging</b>
+          agent (Google Places) and a <b>route</b> agent (Google Routes), then checks the plan against your budget.</p>
+      </div>
+      <div id="result" hidden>
+        <section class="card hero">
+          <div class="hero-main">
+            <div class="eyebrow" id="r-route"></div>
+            <h1 id="r-title"></h1>
+            <p id="r-summary" class="summary"></p>
+            <div id="r-chips" class="chips"></div>
+          </div>
+          <div class="kpis">
+            <div class="kpi"><span>Estimated total</span><b id="k-total"></b><div class="bar"><i id="k-bar"></i></div><small id="k-budget"></small></div>
+            <div class="kpi"><span>Response time</span><b id="k-latency"></b><small id="k-llm"></small></div>
+            <div class="kpi"><span>Tool calls</span><b id="k-tools"></b><small id="k-tools-split"></small></div>
+            <div class="kpi"><span>Grounded</span><b id="k-ground"></b><small>entities traced to tool results</small></div>
+          </div>
+        </section>
+
+        <div class="grid2">
+          <section class="card" id="flight-card"></section>
+          <section class="card" id="stay-card"></section>
+        </div>
+
+        <section class="card map-card">
+          <div class="card-head"><h3>Route map</h3><div id="map-legend" class="map-legend"></div></div>
+          <div id="map"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h3>Day by day</h3><span id="days-meta" class="muted"></span></div>
+          <div id="days" class="days"></div>
+        </section>
+
+        <div class="grid3">
+          <section class="card"><h3>Highlights</h3><ul id="highlights" class="bullets"></ul></section>
+          <section class="card"><h3>Tips</h3><ul id="tips" class="bullets"></ul></section>
+          <section class="card"><h3>Cost breakdown</h3><div id="costs" class="costs"></div></section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================================================================================== evaluation -->
+  <main id="view-evaluation" class="view page">
+    <div class="page-head">
+      <h1>Evaluation</h1>
+      <p class="muted">100 travel queries run end to end through the full agent graph. Every number below is measured by
+        <code>travelplanner eval run</code> and stored in <code>reports/eval_summary.json</code>.</p>
+    </div>
+    <div id="eval-kpis" class="eval-kpis"></div>
+    <div id="eval-figs" class="eval-figs"></div>
+    <section class="card"><h3>By query category</h3><div id="eval-table"></div></section>
+  </main>
+
+  <!-- ================================================================================ architecture -->
+  <main id="view-architecture" class="view page">
+    <div class="page-head">
+      <h1>Architecture</h1>
+      <p class="muted">A LangGraph state machine. Flights and places run in parallel; routes wait for both; the
+        supervisor reviews the assembled plan and can send the workers back once with feedback.</p>
+    </div>
+    <section class="card"><div class="card-head"><h3>System overview</h3><span class="muted">agents, tools and external services</span></div><div id="mermaid" class="mermaid-box"></div></section>
+    <div class="agents">
+      <div class="card agent"><i class="dot supervisor"></i><h3>Supervisor</h3><p>Gemini with structured output turns free text into a validated <code>TravelRequest</code> and writes task instructions for each worker. Reviews cost against budget and can trigger one revision.</p></div>
+      <div class="card agent"><i class="dot flights"></i><h3>Flights agent</h3><p>Calls Kiwi.com's <code>search-flight</code> tool over MCP (streamable HTTP) through <code>langchain-mcp-adapters</code>; retries with flexible dates; picks best value.</p></div>
+      <div class="card agent"><i class="dot places"></i><h3>Places &amp; lodging agent</h3><p>Google Places Text Search (New) with field masks, type filters, rating and price levels: lodging, interest-matched attractions and restaurants.</p></div>
+      <div class="card agent"><i class="dot routes"></i><h3>Route agent</h3><p>Google Routes <code>computeRouteMatrix</code> to cluster stops into days, then <code>computeRoutes</code> per day for real legs, durations and polylines.</p></div>
+      <div class="card agent"><i class="dot synthesizer"></i><h3>Synthesizer</h3><p>Writes the title, summary, highlights and tips from the verified itinerary only.</p></div>
+    </div>
+    <section class="card"><div class="card-head"><h3>Compiled LangGraph</h3><span class="muted">generated live from <code>/api/graph</code></span></div><div id="mermaid-graph" class="mermaid-box"></div></section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+  <script type="module" src="/assets/app.js"></script>
+</body>
+</html>
